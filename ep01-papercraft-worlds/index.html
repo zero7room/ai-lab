@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>六界纸雕 · 6 Original Pure-Code 3D Papercraft Worlds</title>
+<link rel="icon" href="data:,">
+<style>
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; height: 100%; overflow: hidden;
+    background: #ddd5c2;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Serif SC", Georgia, serif;
+    user-select: none;
+  }
+  canvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; }
+  canvas:active { cursor: grabbing; }
+
+  .title-card {
+    position: fixed; top: 18px; left: 20px; z-index: 20;
+    background: rgba(246, 238, 220, 0.92);
+    color: #2b2226;
+    border: 1.5px solid #4a3426;
+    box-shadow: 0 3px 0 rgba(74, 52, 38, 0.28), 0 8px 20px rgba(30, 22, 34, 0.20), inset 0 1px 0 rgba(255, 252, 244, 0.9);
+    border-radius: 10px;
+    padding: 10px 15px;
+    pointer-events: none;
+    backdrop-filter: blur(4px);
+  }
+  .title-card .eyebrow {
+    font-size: 10px; letter-spacing: 0.16em; text-transform: uppercase;
+    color: #c84b3a; font-weight: 700; margin-bottom: 2px;
+  }
+  .title-card h1 {
+    margin: 0; font-size: 17px; font-weight: 700; letter-spacing: 0.05em; color: #213a52;
+  }
+  .title-card .sub {
+    font-size: 11px; color: #5b4d46; margin-top: 2px;
+  }
+
+  .hud {
+    position: fixed; top: 18px; right: 20px; z-index: 20;
+    display: flex; flex-direction: column; gap: 8px; align-items: flex-end;
+    max-width: 340px;
+  }
+  .panel {
+    background: rgba(246, 238, 220, 0.92);
+    border: 1.5px solid #4a3426;
+    box-shadow: 0 3px 0 rgba(74, 52, 38, 0.26), 0 8px 20px rgba(25, 20, 35, 0.18), inset 0 1px 0 rgba(255, 252, 244, 0.9);
+    border-radius: 10px;
+    padding: 8px 10px;
+    display: flex; flex-wrap: wrap; gap: 6px; align-items: center;
+    backdrop-filter: blur(4px);
+  }
+  .panel-label {
+    width: 100%; font-size: 10px; font-weight: 700; letter-spacing: 0.12em;
+    color: #6b584c; text-transform: uppercase; margin-bottom: 1px;
+  }
+  .btn {
+    appearance: none; border: 1.2px solid #594134;
+    background: #efe7d6; color: #2b2226;
+    border-radius: 7px; padding: 5px 10px;
+    font-size: 12px; font-weight: 600; cursor: pointer;
+    box-shadow: 0 2px 0 rgba(74, 52, 38, 0.22);
+    transition: transform 0.1s ease, background 0.15s ease, color 0.15s ease;
+  }
+  .btn:hover { background: #f8f2e4; transform: translateY(-1px); }
+  .btn:active { transform: translateY(1px); box-shadow: none; }
+  .btn.active {
+    background: #2b4e70; color: #fdf6e4; border-color: #1c334a;
+    box-shadow: 0 2px 0 rgba(20, 34, 52, 0.4);
+  }
+  .btn.accent.active {
+    background: #c84b3a; color: #fdf6e4; border-color: #8f3026;
+  }
+  .slider-row {
+    width: 100%; display: flex; align-items: center; gap: 8px; margin-top: 2px;
+  }
+  .slider-row span { font-size: 11px; color: #5b4d46; white-space: nowrap; }
+  .slider-row input[type=range] {
+    flex: 1; accent-color: #c84b3a; cursor: pointer; height: 4px;
+  }
+
+  /* Bottom-left 6-World Switcher Dock */
+  .world-bar {
+    position: fixed; left: 20px; bottom: 54px; z-index: 20;
+    display: flex; flex-wrap: wrap; gap: 6px; max-width: 720px;
+  }
+  .world-pill {
+    text-decoration: none;
+    background: rgba(246, 238, 220, 0.90);
+    color: #2b2226;
+    border: 1.2px solid #594134;
+    border-radius: 999px;
+    padding: 5px 12px;
+    font-size: 12px; font-weight: 600;
+    box-shadow: 0 2px 0 rgba(74, 52, 38, 0.25);
+    transition: transform 0.12s ease, background 0.15s ease;
+  }
+  .world-pill:hover { transform: translateY(-1px); background: #fff9ec; }
+  .world-pill.active {
+    background: #213a52; color: #fdf6e4; border-color: #152536;
+  }
+  .world-pill.gallery-link {
+    background: #c84b3a; color: #fdf6e4; border-color: #8f3026;
+  }
+
+  .hint {
+    position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%); z-index: 15;
+    background: rgba(33, 58, 82, 0.76); color: #fdf6e4;
+    border: 1px solid rgba(246, 238, 220, 0.35);
+    border-radius: 999px; padding: 6px 16px;
+    font-size: 12px; letter-spacing: 0.04em; pointer-events: none;
+    backdrop-filter: blur(4px);
+    white-space: nowrap;
+  }
+</style>
+<script type="importmap">
+{
+  "imports": {
+    "three": "./node_modules/three/build/three.module.js",
+    "papercraft/": "./"
+  }
+}
+</script>
+</head>
+<body>
+  <div class="title-card" id="title-card">
+    <div class="eyebrow">Pure-Code 3D Papercraft · 6 Live Worlds</div>
+    <h1>星潮灯屿 · Astral Tide Island</h1>
+    <div class="sub">广角全景立体纸雕 · 提灯漫游翻折 · 动态星象仪 · 日夜流转</div>
+  </div>
+
+  <div class="hud" id="hud">
+    <div class="panel">
+      <div class="panel-label">光影时刻 · Atmosphere</div>
+      <button class="btn" data-mood="day">晨光</button>
+      <button class="btn" data-mood="golden">暮金</button>
+      <button class="btn" data-mood="dusk">绯霞</button>
+      <button class="btn" data-mood="night">星夜</button>
+      <button class="btn accent" id="btn-cycle">日夜流转</button>
+      <div class="slider-row">
+        <span>过渡</span>
+        <input id="tod-slider" type="range" min="0" max="3" step="0.02" value="1">
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-label">折纸机关 & 运镜 · Mechanics</div>
+      <button class="btn" id="btn-fold">合上立体书</button>
+      <button class="btn accent" id="btn-prox" title="小人走到哪，周边建筑与樱花树一块块从纸面弹起">随行翻折</button>
+      <button class="btn accent" id="btn-director" title="广角自动运镜 + 小人过桥游览 + 随行翻折 + 日落入夜">导演运镜</button>
+      <button class="btn" id="btn-music">纸韵钢琴</button>
+    </div>
+  </div>
+
+  <nav class="world-bar" id="world-bar"></nav>
+
+  <div class="hint" id="hint">WASD / 方向键漫游 · 拖拽调视角 · 左下角一键切换 6 个纯代码原创立体世界 · 点「导演运镜」观赏全自动漫游翻折</div>
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>

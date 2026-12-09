@@ -1,0 +1,8 @@
+node_modules/
+renders/
+vendor/
+.DS_Store
+*.log
+*.tmp
+.env
+.env.local

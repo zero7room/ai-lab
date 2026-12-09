@@ -1,0 +1,20 @@
+{
+  "name": "papercraft-worlds",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Six original pure-code 3D pop-up papercraft interactive worlds & cinematic WebGL renderer (0 image models, 0 video models, 100% Three.js + Canvas procedural craft).",
+  "license": "MIT",
+  "scripts": {
+    "dev": "python3 -m http.server 4173",
+    "render:collage": "node scripts/render.mjs --collage",
+    "render:stills": "node scripts/render.mjs --stills",
+    "render:video": "node scripts/render.mjs --video",
+    "render:all": "node scripts/render.mjs --collage --stills --video"
+  },
+  "dependencies": {
+    "three": "0.187.0"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.59.1"
+  }
+}
